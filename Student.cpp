@@ -3,47 +3,93 @@
 #include <stdexcept>
 using namespace std;
 
-Student::Student(const string& n, const string& i, double g) : name(n), id(i), grade(0) {
-    if (n.find_first_not_of("\t\r\n") == string::npos)
+Student::Student(const string& n, const string& i, double g) : name(n), id(i) {
+    if (!hasValidName()) {
         throw invalid_argument("Name cannot be empty.");
-    // YY-CODE: two year digits, a hyphen, then letters or digits.
-    if (i.size() < 4 || i[2] != '-' ||
-        i[0] < '0' || i[0] > '9' || i[1] < '0' || i[1] > '9' ||
-        i.find_first_not_of("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", 3) != string::npos)
+    }
+
+    if (!hasValidId()) {
         throw invalid_argument("Student ID must use YY-CODE (e.g. 24-0101).");
+    }
+
+    // Use the same check when adding a student and updating a grade.
     setGrade(g);
 }
 
-// Virtual so deleting a Student pointer also destroys its derived object.
 Student::~Student() {}
 
-string Student::getName() const { return name; }
-string Student::getId() const { return id; }
-double Student::getGrade() const { return grade; }
-
-void Student::setGrade(double g) {
-    if (g < 0 || g > 100)
-        throw invalid_argument("Grade must be between 0 and 100.");
-    grade = g;
+bool Student::hasValidName() const {
+    for (size_t i = 0; i < name.length(); i++) {
+        char c = name[i];
+        if (c != ' ' && c != '\t' && c != '\n' && c != '\r') {
+            return true;
+        }
+    }
+    return false;
 }
 
-bool Student::isPassed() const { return grade >= 50; }
+bool Student::hasValidId() const {
+    // The shortest valid ID has four characters, for example 24-A.
+    if (id.length() < 4 || id[2] != '-') {
+        return false;
+    }
+
+    for (int i = 0; i < 2; i++) {
+        if (id[i] < '0' || id[i] > '9') {
+            return false;
+        }
+    }
+
+    // Only letters and digits are allowed after the dash.
+    for (size_t i = 3; i < id.length(); i++) {
+        char c = id[i];
+        bool digit = c >= '0' && c <= '9';
+        bool upper = c >= 'A' && c <= 'Z';
+        bool lower = c >= 'a' && c <= 'z';
+
+        if (!digit && !upper && !lower) {
+            return false;
+        }
+    }
+    return true;
+}
+
+string Student::getName() const {
+    return name;
+}
+
+string Student::getId() const {
+    return id;
+}
+
+double Student::getGrade() const {
+    return grade;
+}
+
+void Student::setGrade(double g) {
+    if (g >= 0 && g <= 100) {
+        grade = g;
+    } else {
+        throw invalid_argument("Grade must be between 0 and 100.");
+    }
+}
+
+bool Student::isPassed() const {
+    return grade >= 50;
+}
 
 void Student::displayInfo() const {
-    cout << "Name: " << name << '\n';
-    cout << "ID: " << id << '\n';
-    cout << "Grade: " << grade << '\n';
-    cout << "Result: ";
-    if (isPassed()) {
-    cout << "Pass";
-    } 
-    else {
-    cout << "Fail";
-    }
-    cout << endl;
-    }
+    cout << "Name: " << name << endl;
+    cout << "ID: " << id << endl;
+    cout << "Grade: " << grade << endl;
 
-// Two student records are equal if they have the same ID.
+    if (isPassed()) {
+        cout << "Result: Pass" << endl;
+    } else {
+        cout << "Result: Fail" << endl;
+    }
+}
+
 bool Student::operator==(const Student& other) const {
     return id == other.id;
 }
