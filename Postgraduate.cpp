@@ -2,20 +2,17 @@
 #include <iostream>
 #include <stdexcept>
 using namespace std;
-
-Postgraduate::Postgraduate(const string& n, const string& i, double g,
-                         const string& thesisTopic)
-    : Student(n, i, g), thesisTopic(thesisTopic) {
-    if (thesisTopic.find_first_not_of(" \t\r\n") == string::npos)
+Postgraduate::Postgraduate(string n, string i, double g, string topic) : Student(n, i, g) {
+    if (topic.empty()) {
         throw invalid_argument("Thesis topic cannot be empty.");
+    }
+    thesisTopic = topic;
 }
-
 string Postgraduate::getThesisTopic() const {
     return thesisTopic;
 }
-
 void Postgraduate::displayInfo() const {
-    cout << "Type: Postgraduate\n";
+    cout << "Type: Postgraduate" << endl;
     Student::displayInfo();
-    cout << "Thesis topic: " << thesisTopic << '\n';
+    cout << "Thesis topic: " << thesisTopic << endl;
 }
