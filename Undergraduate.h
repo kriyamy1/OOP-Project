@@ -1,17 +1,14 @@
 #ifndef UNDERGRADUATE_H
 #define UNDERGRADUATE_H
-
 #include "Student.h"
-
+#include <string>
+using namespace std;
 class Undergraduate : public Student {
 private:
-    std::string major;
-
+    string major;
 public:
-    Undergraduate(const std::string& n, const std::string& i, double g,
-                  const std::string& major);
-    std::string getMajor() const;
-    void displayInfo() const override;
+    Undergraduate(string n, string i, double g, string m);
+    string getMajor() const;
+    void displayInfo() const;
 };
-
 #endif
